@@ -7,7 +7,7 @@
     >
       <button
         type="button"
-        class="px-2.5 py-1 text-[10px] font-bold rounded-full
+        class="min-h-11 px-4 text-xs font-bold rounded-full
                bg-white/90 text-gray-700 shadow border border-gray-300"
         @click="$emit('exit')"
       >
@@ -16,7 +16,7 @@
       <div class="flex items-center gap-1.5">
         <button
           type="button"
-          class="flex h-8 w-8 items-center justify-center rounded-full
+          class="flex h-11 w-11 items-center justify-center rounded-full
                  bg-white/90 text-gray-700 shadow border border-gray-300"
           :aria-label="t(muted ? 'menu.soundOff' : 'menu.soundOn')"
           :aria-pressed="!muted"
@@ -24,10 +24,10 @@
         >
           <component :is="muted ? VolumeX : Volume2" class="h-4 w-4" aria-hidden="true" />
         </button>
-        <FullscreenButton />
+        <FullscreenButton size="lg" />
         <button
           type="button"
-          class="px-2 py-1 text-[10px] font-bold rounded-full
+          class="min-h-11 px-3 text-xs font-bold rounded-full
                  bg-white/90 text-gray-700 shadow border border-gray-300"
           :title="t('exportSession')"
           @click="exportSession"

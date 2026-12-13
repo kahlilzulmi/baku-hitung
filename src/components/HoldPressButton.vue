@@ -8,7 +8,7 @@
     :disabled="disabled"
     :aria-label="ariaLabel"
     :title="holdTitle"
-    @click.prevent
+    @click.prevent="onClick"
     @pointerdown.prevent="onPointerDown"
     @pointerup="onPointerUp"
     @pointerleave="onPointerUp"
@@ -49,7 +49,7 @@ let rafId = null
 let startedAt = 0
 
 const sizeClass = computed(() => {
-  if (props.size === 'pause') return 'h-9 w-9 p-0'
+  if (props.size === 'pause') return 'h-12 w-12 p-0'
   if (props.size === 'icon') return 'h-8 w-8 text-[10px]'
   return 'px-2.5 py-0.5 text-[10px] uppercase tracking-wide'
 })
@@ -79,6 +79,14 @@ function tick() {
     return
   }
   rafId = requestAnimationFrame(tick)
+}
+
+/**
+ * Holding guards against stray touches. Enter, Space and screen readers
+ * send a click with no pointer (detail 0) and activate at once.
+ */
+function onClick(e) {
+  if (!props.disabled && e.detail === 0) emit('activate')
 }
 
 function onPointerDown() {

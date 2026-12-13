@@ -7,7 +7,7 @@
     :style="player === 1 && !practiceMode ? 'transform: rotate(180deg)' : ''"
   >
     <div class="flex justify-between items-center flex-shrink-0">
-      <span class="text-sm font-bold opacity-60">{{ displayName }}</span>
+      <span class="text-sm font-bold opacity-90">{{ displayName }}</span>
       <span class="text-sm font-bold px-2 py-0.5 rounded-full level-badge" :class="levelBadgeClass">
         Lvl {{ level }}
       </span>
@@ -40,7 +40,7 @@
         class="h-2.5 flex-1 rounded-full transition-colors duration-300"
         :class="i <= progress ? 'momentum-dot-filled-p2 bg-blue-500' : 'bg-blue-200'"
       />
-      <span class="text-xs font-bold tabular-nums opacity-60" aria-hidden="true">
+      <span class="text-xs font-bold tabular-nums opacity-90" aria-hidden="true">
         {{ progress }}/{{ MOMENTUM_WIN }}
       </span>
     </div>
@@ -72,8 +72,8 @@
 
       <p
         v-if="showTimer"
-        class="text-[10px] font-mono opacity-50 tabular-nums"
-        aria-live="polite"
+        class="text-[10px] font-mono opacity-80 tabular-nums"
+        aria-live="off"
       >
         <span>{{ t('timerMs', { ms: elapsedMs }) }}</span>
         <span v-if="lastResponseMs != null" class="ml-2">
@@ -84,8 +84,7 @@
 
     <div
       v-if="practiceMode"
-      class="relative z-0 mx-auto mt-[220px] mb-[max(2rem,env(safe-area-inset-bottom,0px))]
-             w-full max-w-[280px] flex-shrink-0"
+      class="keypad-area keypad-area--bottom relative z-0 mb-[max(1rem,env(safe-area-inset-bottom,0px))]"
     >
       <NumericKeypad
         :color-class="keypadColorClass"
@@ -99,6 +98,7 @@
       v-else
       class="player-panel__duel-play flex min-h-0 flex-1 flex-col items-center justify-center gap-2"
     >
+      <div class="duel-question flex w-full flex-shrink-0 flex-col items-center gap-2">
       <p
         class="text-2xl font-extrabold tracking-wide text-center leading-tight px-2"
         aria-live="polite"
@@ -124,11 +124,12 @@
       >
         {{ input || '?' }}
       </div>
+      </div>
 
       <p
         v-if="showTimer"
-        class="text-[10px] font-mono opacity-50 tabular-nums"
-        aria-live="polite"
+        class="text-[10px] font-mono opacity-80 tabular-nums"
+        aria-live="off"
       >
         <span>{{ t('timerMs', { ms: elapsedMs }) }}</span>
         <span v-if="lastResponseMs != null" class="ml-2">
@@ -136,7 +137,7 @@
         </span>
       </p>
 
-      <div class="relative z-0 mx-auto w-full max-w-[280px] flex-shrink-0 pb-0.5">
+      <div class="keypad-area relative z-0">
         <NumericKeypad
           :color-class="keypadColorClass"
           :disabled="frozen || paused"
@@ -241,8 +242,8 @@ const answerBoxClass = computed(() =>
 )
 const keypadColorClass = computed(() =>
   isRed.value && !props.practiceMode
-    ? 'bg-red-300 hover:bg-red-400 active:bg-red-500 text-red-900'
-    : 'bg-blue-300 hover:bg-blue-400 active:bg-blue-500 text-blue-900',
+    ? 'border-2 border-red-600 bg-red-300 hover:bg-red-400 active:bg-red-500 text-red-950'
+    : 'border-2 border-blue-600 bg-blue-300 hover:bg-blue-400 active:bg-blue-500 text-blue-950',
 )
 
 const showPanelOverlay = computed(() =>

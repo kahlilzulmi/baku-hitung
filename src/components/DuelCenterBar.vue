@@ -2,6 +2,7 @@
   <div
     class="duel-center-bar relative z-[60] flex h-16 w-full flex-shrink-0 items-center justify-center"
     role="toolbar"
+    @keydown.esc="closeMenu"
     :aria-label="t('duel.toolbar')"
   >
     <button
@@ -33,7 +34,7 @@
           v-if="!menuOpen"
           key="pause"
           type="button"
-          class="duel-pause-btn flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full
+          class="duel-pause-btn flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full
                  border border-amber-500/60 shadow-md touch-manipulation
                  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
                  focus-visible:outline-amber-400"
@@ -41,19 +42,18 @@
           :aria-expanded="menuOpen"
           @click="openMenu"
         >
-          <Zap class="duel-pause-icon h-5 w-5" aria-hidden="true" />
+          <Zap class="duel-pause-icon h-6 w-6" aria-hidden="true" />
         </button>
 
         <div
           v-else
           key="menu"
           class="flex flex-shrink-0 items-center justify-center gap-2"
-          role="menu"
+          role="group"
         >
           <HoldPressButton
             size="pause"
             :aria-label="t('backToLobby')"
-            role="menuitem"
             @activate="onExit"
           >
             <ArrowLeft class="h-5 w-5" aria-hidden="true" />
@@ -62,7 +62,6 @@
           <HoldPressButton
             size="pause"
             :aria-label="t('exportSession')"
-            role="menuitem"
             @activate="onExport"
           >
             <Download class="h-5 w-5" aria-hidden="true" />
@@ -71,7 +70,6 @@
           <HoldPressButton
             size="pause"
             :aria-label="t(muted ? 'menu.soundOff' : 'menu.soundOn')"
-            role="menuitem"
             @activate="onSound"
           >
             <component :is="muted ? VolumeX : Volume2" class="h-5 w-5" aria-hidden="true" />
@@ -81,7 +79,6 @@
             v-if="isFullscreenSupported"
             size="pause"
             :aria-label="isFullscreen ? t('fullscreen.exit') : t('fullscreen.enter')"
-            role="menuitem"
             @activate="onFullscreen"
           >
             <Minimize v-if="isFullscreen" class="h-5 w-5" aria-hidden="true" />
@@ -168,7 +165,7 @@ function onFullscreen() {
 
 .duel-knot {
   /* 4rem keeps the knot clear of the mascot at full pull */
-  transform: translateX(calc(var(--pull) * (min(50vw, 16rem) - 4rem)));
+  transform: translateX(calc(var(--pull) * (min(50vw, 16rem) - 4.5rem)));
   transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

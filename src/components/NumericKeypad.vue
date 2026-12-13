@@ -1,42 +1,23 @@
 <template>
   <div
-    class="numeric-keypad grid grid-cols-3 gap-1.5 w-full select-none"
+    class="numeric-keypad grid h-full w-full grid-cols-4 grid-rows-3 gap-1.5 select-none"
     role="group"
     :aria-label="t('keypad.group')"
   >
-    <button
-      v-for="n in [1,2,3,4,5,6,7,8,9]"
-      :key="n"
-      type="button"
-      :disabled="disabled"
-      :aria-label="t('keypad.digit', { n })"
-      class="keypad-btn"
-      :class="[colorClass, disabled ? 'opacity-40' : '']"
-      @pointerdown="(e) => onDigitDown(e, String(n))"
-    >
-      {{ n }}
-    </button>
-    <div aria-hidden="true" />
-    <button
-      type="button"
-      :disabled="disabled"
-      :aria-label="t('keypad.digit', { n: 0 })"
-      class="keypad-btn"
-      :class="[colorClass, disabled ? 'opacity-40' : '']"
-      @pointerdown="(e) => onDigitDown(e, '0')"
-    >
-      0
-    </button>
-    <button
-      type="button"
-      :disabled="disabled"
-      :aria-label="t('keypad.backspace')"
-      class="keypad-btn"
-      :class="[colorClass, disabled ? 'opacity-40' : '']"
-      @pointerdown="onBackspaceDown"
-    >
-      <Delete class="w-5 h-5" aria-hidden="true" />
-    </button>
+    <template v-for="key in KEYS" :key="key">
+      <button
+        type="button"
+        :disabled="disabled"
+        :aria-label="key === 'back' ? t('keypad.backspace') : t('keypad.digit', { n: key })"
+        class="keypad-btn"
+        :class="[colorClass, disabled ? 'opacity-40' : '']"
+        @pointerdown="(e) => onPointerDown(e, key)"
+        @click="(e) => onClick(e, key)"
+      >
+        <Delete v-if="key === 'back'" class="h-6 w-6" aria-hidden="true" />
+        <template v-else>{{ key }}</template>
+      </button>
+    </template>
   </div>
 </template>
 
@@ -53,6 +34,9 @@ const emit = defineEmits(['digit', 'backspace'])
 
 const { t } = useI18n()
 
+/** Three rows of four, so each key can be nearly square in half a phone screen */
+const KEYS = ['1', '2', '3', 'back', '4', '5', '6', '0', '7', '8', '9']
+
 function isPrimaryPointer(e) {
   return e.button === 0
 }
@@ -65,27 +49,31 @@ function capturePointer(e) {
   }
 }
 
-function onDigitDown(e, digit) {
-  if (props.disabled || !isPrimaryPointer(e)) return
-  e.preventDefault()
-  e.stopPropagation()
-  capturePointer(e)
-  emit('digit', digit)
+function press(key) {
+  if (key === 'back') emit('backspace')
+  else emit('digit', key)
 }
 
-function onBackspaceDown(e) {
+/** Fingers and mice act on touch-down, which is faster than waiting for the click. */
+function onPointerDown(e, key) {
   if (props.disabled || !isPrimaryPointer(e)) return
   e.preventDefault()
   e.stopPropagation()
   capturePointer(e)
-  emit('backspace')
+  press(key)
+}
+
+/** Enter, Space and screen readers send a click with no pointer (detail 0). */
+function onClick(e, key) {
+  if (props.disabled || e.detail !== 0) return
+  press(key)
 }
 </script>
 
 <style scoped>
 .keypad-btn {
-  @apply flex items-center justify-center rounded-2xl font-bold text-xl
-         h-11 w-full cursor-pointer transition-transform active:scale-90
+  @apply flex items-center justify-center rounded-2xl font-bold text-2xl
+         h-full w-full cursor-pointer transition-transform active:scale-90
          shadow-md select-none touch-manipulation;
 }
 .keypad-btn:disabled {

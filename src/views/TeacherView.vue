@@ -6,7 +6,7 @@
           <h1 class="text-2xl font-black text-slate-900">{{ t('teacher.title') }}</h1>
           <p class="text-sm text-slate-600">{{ t('teacher.subtitle') }}</p>
         </div>
-        <router-link to="/" class="text-xs font-bold text-blue-600 hover:underline">
+        <router-link to="/" class="flex min-h-11 items-center px-2 text-sm font-bold text-blue-700 hover:underline">
           {{ t('backToLobby') }}
         </router-link>
       </header>
@@ -16,7 +16,8 @@
         <input
           type="file"
           accept="application/json,.json"
-          class="block w-full text-sm"
+          :aria-label="t('teacher.loadJson')"
+          class="block min-h-11 w-full text-sm"
           @change="onFile"
         />
         <p v-if="fileError" class="text-xs text-red-600">{{ fileError }}</p>

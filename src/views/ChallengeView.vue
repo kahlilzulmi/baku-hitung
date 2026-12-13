@@ -3,13 +3,13 @@
     <header class="flex items-center justify-between gap-2 px-4 py-2 bg-white border-b border-slate-200">
       <button
         type="button"
-        class="text-xs font-bold text-slate-600 hover:text-slate-900"
+        class="min-h-11 px-2 text-sm font-bold text-slate-600 hover:text-slate-900"
         @click="router.push('/')"
       >
         {{ t('backToLobby') }}
       </button>
       <span class="text-xs font-mono text-slate-500 truncate flex-1 text-center">{{ seed }}</span>
-      <FullscreenButton />
+      <FullscreenButton size="lg" />
     </header>
 
     <div v-if="!started" class="flex-1 flex items-center justify-center p-4">
@@ -23,13 +23,13 @@
             type="text"
             maxlength="24"
             required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            class="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
           />
         </label>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold">
+        <button type="submit" class="min-h-12 w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold">
           {{ t('challenge.start') }}
         </button>
-        <button type="button" class="w-full text-xs text-blue-600 font-semibold" @click="copyLink">
+        <button type="button" class="min-h-11 w-full text-sm text-blue-700 font-semibold" @click="copyLink">
           {{ copyLabel || t('challenge.copyLink') }}
         </button>
       </form>

@@ -71,7 +71,7 @@ function moodFor(lead) {
 .tug-rope__mark {
   position: absolute;
   top: calc(50% - 7px);
-  left: calc(50% + var(--pull) * (min(50vw, 16rem) - 4rem));
+  left: calc(50% + var(--pull) * (min(50vw, 16rem) - 4.5rem));
   width: 2px;
   height: 14px;
   margin-left: -1px;

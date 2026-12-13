@@ -18,7 +18,7 @@
       @digit="appendDigit"
       @backspace="backspace"
     />
-    <p class="text-center text-xs font-bold text-slate-500 py-1 flex-shrink-0">{{ progress }}</p>
+    <p class="text-center text-xs font-bold text-slate-600 py-1 flex-shrink-0">{{ progress }}</p>
   </div>
 </template>
 
