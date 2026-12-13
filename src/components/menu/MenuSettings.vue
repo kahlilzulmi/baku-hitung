@@ -23,6 +23,13 @@
         <input type="checkbox" class="h-5 w-5" :checked="!muted" @change="muted = !muted" />
       </label>
       <label class="flex min-h-11 cursor-pointer items-center justify-between gap-2">
+        <span>
+          {{ t('menu.music') }}
+          <span v-if="nowPlaying" class="block text-xs opacity-80">♪ {{ nowPlaying }}</span>
+        </span>
+        <input v-model="musicOn" type="checkbox" class="h-5 w-5" />
+      </label>
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-2">
         {{ t('lobby.highContrast') }}
         <input v-model="highContrast" type="checkbox" class="h-5 w-5" />
       </label>
@@ -49,10 +56,12 @@ import { useI18n } from 'vue-i18n'
 import MenuModal from './MenuModal.vue'
 import { useA11yPrefs } from '../../composables/useA11yPrefs.js'
 import { useSound } from '../../composables/useSound.js'
+import { useMusic } from '../../composables/useMusic.js'
 
 defineEmits(['close'])
 
 const { t, locale } = useI18n()
 const { highContrast, dyslexiaFont, prefersReducedMotion } = useA11yPrefs()
 const { muted } = useSound()
+const { enabled: musicOn, nowPlaying } = useMusic()
 </script>

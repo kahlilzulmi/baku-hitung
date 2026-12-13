@@ -51,11 +51,13 @@ import MenuSettings from '../components/menu/MenuSettings.vue'
 import HowToPlay from '../components/menu/HowToPlay.vue'
 import FullscreenButton from '../components/FullscreenButton.vue'
 import { useSound } from '../composables/useSound.js'
+import { useMusic } from '../composables/useMusic.js'
 
 defineEmits(['start'])
 
 const { t } = useI18n()
 const { muted, play } = useSound()
+const music = useMusic()
 
 /** null is the home screen; otherwise the setup screen for that mode */
 const mode = ref(null)
@@ -76,10 +78,16 @@ function toggleSound() {
   play('pick')
 }
 
+/** Music waits for the first tap or key press, then loops until the menu closes. */
+const GESTURES = ['click', 'keydown']
+
 onMounted(() => {
   document.documentElement.classList.add('page-scroll')
+  GESTURES.forEach((type) => window.addEventListener(type, music.enter, true))
 })
 onUnmounted(() => {
   document.documentElement.classList.remove('page-scroll')
+  GESTURES.forEach((type) => window.removeEventListener(type, music.enter, true))
+  music.leave()
 })
 </script>
