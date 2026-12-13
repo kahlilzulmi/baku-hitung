@@ -22,16 +22,16 @@ import { Maximize, Minimize } from 'lucide-vue-next'
 import { useFullscreen } from '../composables/useFullscreen.js'
 
 const props = defineProps({
-  size: { type: String, default: 'sm' }, // sm | md
+  size: { type: String, default: 'sm' }, // sm | md | lg
 })
 
 const { t } = useI18n()
 const { isSupported, isFullscreen, toggle } = useFullscreen()
 
 const sizeClass = computed(() =>
-  props.size === 'md' ? 'h-9 w-9' : 'h-8 w-8',
+  ({ md: 'h-9 w-9', lg: 'h-11 w-11' })[props.size] ?? 'h-8 w-8',
 )
 const iconClass = computed(() =>
-  props.size === 'md' ? 'w-5 h-5' : 'w-4 h-4',
+  props.size === 'sm' ? 'w-4 h-4' : 'w-5 h-5',
 )
 </script>

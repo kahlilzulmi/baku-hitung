@@ -5,7 +5,7 @@
         <MenuHome v-if="!mode" @select="select" />
         <MenuSetup v-else :mode="mode" @back="select(null)" @start="$emit('start', $event)" />
 
-        <div v-if="!mode" class="flex justify-center gap-3">
+        <div v-if="!mode" class="flex justify-center gap-2 [&>button]:flex-shrink-0">
           <button
             type="button"
             class="chunky flex items-center gap-2 bg-white px-4 py-3 text-sm font-black text-slate-800"

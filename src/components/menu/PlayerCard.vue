@@ -5,7 +5,7 @@
   >
     <legend
       class="rounded-full px-3 py-0.5 text-xs font-black text-white"
-      :class="side === 1 ? 'bg-red-500' : 'bg-blue-500'"
+      :class="side === 1 ? 'bg-red-700' : 'bg-blue-700'"
     >
       {{ title }}
     </legend>
@@ -18,7 +18,7 @@
         maxlength="24"
         :aria-label="title"
         :placeholder="t('lobby.player1Placeholder')"
-        class="min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-white px-3 py-2 text-base font-bold text-slate-800
+        class="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-white px-3 py-2 text-base font-bold text-slate-800
                focus:outline-none focus:ring-4 focus:ring-amber-300"
       />
     </div>

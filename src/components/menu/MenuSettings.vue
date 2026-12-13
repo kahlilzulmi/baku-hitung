@@ -1,6 +1,6 @@
 <template>
   <MenuModal :title="t('menu.settings')" @close="$emit('close')">
-    <div class="space-y-4 text-sm font-semibold">
+    <div class="space-y-2 text-sm font-semibold">
       <div class="flex items-center justify-between gap-2">
         <span>{{ t('lobby.language') }}</span>
         <span class="flex gap-2">
@@ -8,7 +8,7 @@
             v-for="loc in ['id', 'en']"
             :key="loc"
             type="button"
-            class="chunky px-4 py-2 text-xs font-black"
+            class="chunky min-h-11 min-w-12 px-4 py-2 text-xs font-black"
             :class="locale === loc ? 'bg-amber-300 text-slate-900' : 'bg-slate-100'"
             :aria-pressed="locale === loc"
             @click="locale = loc"
@@ -18,15 +18,15 @@
         </span>
       </div>
 
-      <label class="flex cursor-pointer items-center justify-between gap-2">
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-2">
         {{ t('menu.sound') }}
         <input type="checkbox" class="h-5 w-5" :checked="!muted" @change="muted = !muted" />
       </label>
-      <label class="flex cursor-pointer items-center justify-between gap-2">
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-2">
         {{ t('lobby.highContrast') }}
         <input v-model="highContrast" type="checkbox" class="h-5 w-5" />
       </label>
-      <label class="flex cursor-pointer items-center justify-between gap-2">
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-2">
         {{ t('lobby.dyslexiaFont') }}
         <input v-model="dyslexiaFont" type="checkbox" class="h-5 w-5" />
       </label>

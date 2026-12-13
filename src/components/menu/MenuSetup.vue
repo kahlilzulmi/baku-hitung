@@ -38,12 +38,12 @@
       {{ t('menu.challengeExplain') }}
     </p>
 
-    <details v-if="mode !== 'challenge'" class="lobby-card rounded-2xl border-2 border-slate-300 bg-white/80 p-3">
-      <summary class="cursor-pointer text-sm font-black text-slate-700">{{ t('menu.grownups') }}</summary>
-      <div class="mt-3 space-y-3 text-sm text-slate-700">
+    <details v-if="mode !== 'challenge'" class="lobby-card rounded-2xl border-2 border-slate-300 bg-white/80 px-3">
+      <summary class="min-h-11 cursor-pointer py-3 text-sm font-black text-slate-700">{{ t('menu.grownups') }}</summary>
+      <div class="space-y-3 pb-3 text-sm text-slate-700">
         <label class="block space-y-1">
           <span class="text-xs font-bold">{{ t('lobby.curriculum') }}</span>
-          <select v-model="choices.curriculumId" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+          <select v-model="choices.curriculumId" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
             <option :value="null">{{ t('lobby.curriculumFree') }}</option>
             <option v-for="preset in CURRICULUM_PRESETS" :key="preset.id" :value="preset.id">
               {{ t(preset.labelKey) }}
@@ -52,16 +52,16 @@
         </label>
         <fieldset v-if="mode === 'duel'" class="space-y-1">
           <legend class="text-xs font-bold">{{ t('lobby.scoringMode') }}</legend>
-          <label class="flex items-start gap-2">
-            <input v-model="choices.scoringMode" type="radio" value="gentle" class="mt-1" />
+          <label class="flex min-h-11 items-center gap-2">
+            <input v-model="choices.scoringMode" type="radio" value="gentle" />
             {{ t('lobby.scoringGentle') }}
           </label>
-          <label class="flex items-start gap-2">
-            <input v-model="choices.scoringMode" type="radio" value="competitive" class="mt-1" />
+          <label class="flex min-h-11 items-center gap-2">
+            <input v-model="choices.scoringMode" type="radio" value="competitive" />
             {{ t('lobby.scoringCompetitive') }}
           </label>
         </fieldset>
-        <label class="flex items-center gap-2">
+        <label class="flex min-h-11 items-center gap-2">
           <input v-model="choices.showTimer" type="checkbox" />
           {{ t('lobby.showTimer') }}
         </label>

@@ -25,7 +25,7 @@
         <component :is="mode.icon" class="h-9 w-9 flex-shrink-0" aria-hidden="true" />
         <span>
           <span class="block text-2xl font-black leading-tight">{{ t(`menu.${mode.id}`) }}</span>
-          <span class="block text-xs font-bold opacity-90">{{ t(`menu.${mode.id}Hint`) }}</span>
+          <span class="block text-xs font-bold">{{ t(`menu.${mode.id}Hint`) }}</span>
         </span>
       </button>
     </nav>
@@ -44,8 +44,8 @@ const { t } = useI18n()
 const choices = useMenuChoices()
 
 const modes = [
-  { id: 'duel', icon: Swords, color: 'bg-rose-500' },
-  { id: 'practice', icon: Target, color: 'bg-emerald-600' },
+  { id: 'duel', icon: Swords, color: 'bg-rose-700' },
+  { id: 'practice', icon: Target, color: 'bg-emerald-800' },
   { id: 'challenge', icon: Timer, color: 'bg-violet-600' },
 ]
 </script>

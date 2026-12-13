@@ -10,7 +10,7 @@
       <h2 class="text-xl font-black">{{ title }}</h2>
       <button
         type="button"
-        class="chunky flex h-10 w-10 items-center justify-center bg-slate-100"
+        class="chunky flex h-12 w-12 items-center justify-center bg-slate-100"
         :aria-label="t('menu.close')"
         @click="dialog.close()"
       >

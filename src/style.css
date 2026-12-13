@@ -44,7 +44,7 @@ html:not(.page-scroll) .numeric-keypad,
 html:not(.page-scroll) .numeric-keypad .keypad-btn,
 html:not(.page-scroll) .duel-center-bar,
 html:not(.page-scroll) .duel-center-bar button {
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 /* Safe area + gap from center toolbar (16px + system insets) */
@@ -58,10 +58,36 @@ html:not(.page-scroll) .duel-center-bar button {
   padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
 }
 
-/* Shift duel question + keypad toward center bar (works with P1 180° rotation) */
-[data-panel="p1"] .player-panel__duel-play,
-[data-panel="p2"] .player-panel__duel-play {
-  transform: translateY(-0.75rem);
+/*
+ * Keypad fills the height that is left: three rows of at least 44px,
+ * growing to roughly square keys on taller screens.
+ */
+.keypad-area {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  flex: 1 1 0;
+  min-height: 144px;
+  max-height: 300px;
+}
+
+.keypad-area--bottom {
+  flex: 0 1 300px;
+  margin-top: auto;
+}
+
+/* Shorter phones: question and answer share a line so the keys get the height */
+@media (max-height: 760px) {
+  .duel-question {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.25rem;
+  }
+
+  .duel-question .memory-window {
+    order: 1;
+  }
 }
 
 /* Duel layout: zone overlays bleed into half of center bar (matches h-11 bar) */
@@ -122,7 +148,7 @@ html:not(.page-scroll) .duel-center-bar button {
 /* Scrollable routes (lobby, etc.) — overrides global touch-action: none */
 html.page-scroll,
 html.page-scroll body {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .lobby-shell {
@@ -208,6 +234,10 @@ html.theme-high-contrast .lobby-card {
   background: #000 !important;
   color: #fff !important;
   border: 2px solid #facc15 !important;
+}
+
+html.theme-high-contrast .lobby-card :is(summary, label, legend, span, p) {
+  color: #fff;
 }
 
 html.theme-high-contrast .lobby-card input,
