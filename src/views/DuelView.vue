@@ -45,6 +45,8 @@
       :momentum="momentum"
       :player1-name="player1Display"
       :player2-name="player2Display"
+      :player1-mascot="session.player1Mascot"
+      :player2-mascot="session.player2Mascot"
       @exit="$emit('exit')"
       @export="exportSession"
     />

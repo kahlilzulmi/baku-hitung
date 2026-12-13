@@ -17,6 +17,8 @@
       :momentum="momentum"
       :player1-name="player1Name"
       :player2-name="player2Name"
+      :player1-mascot="player1Mascot"
+      :player2-mascot="player2Mascot"
     />
 
     <div
@@ -95,6 +97,8 @@ const props = defineProps({
   momentum: { type: Number, required: true },
   player1Name: { type: String, default: '' },
   player2Name: { type: String, default: '' },
+  player1Mascot: { type: String, default: 'bear' },
+  player2Mascot: { type: String, default: 'bear' },
 })
 
 /** The pause button doubles as the rope's knot: player 1 pulls it left, player 2 right. */
