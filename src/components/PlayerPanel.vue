@@ -41,7 +41,7 @@
       <div
         class="answer-box rounded-xl text-center px-6 py-1 text-2xl font-extrabold tracking-widest
                min-w-[110px] shadow-inner"
-        :class="[answerBoxClass, shakeActive ? 'shake' : '']"
+        :class="[answerBoxClass, shakeActive ? 'shake' : '', shake ? 'ring-4 ring-red-500' : '']"
         role="status"
         aria-live="polite"
         aria-atomic="true"
@@ -96,7 +96,7 @@
       <div
         class="answer-box rounded-xl text-center px-6 py-1 text-2xl font-extrabold tracking-widest
                min-w-[110px] shadow-inner"
-        :class="[answerBoxClass, shakeActive ? 'shake' : '']"
+        :class="[answerBoxClass, shakeActive ? 'shake' : '', shake ? 'ring-4 ring-red-500' : '']"
         role="status"
         aria-live="polite"
         aria-atomic="true"
