@@ -1,6 +1,7 @@
 import { ref, onUnmounted } from 'vue'
 import { pickQuestion, clampLevel } from '../domain/questionEngine.js'
-import { MOMENTUM_WIN, ROUND_FREEZE_MS } from '../config/gameDefaults.js'
+import { MOMENTUM_WIN, ROUND_FREEZE_MS, WRONG_LOCK_MS } from '../config/gameDefaults.js'
+import { gainMomentum, momentumWinner } from '../domain/gameRules.js'
 import { isCriticalHit, momentumDelta } from '../domain/memoryWindow.js'
 import { winnerQuotes, loserQuotes, pickRandom } from '../config/quotes.id.js'
 import { appendLearningEvent, deriveWeakSkillTags, loadLearningEvents } from '../domain/learningStore.js'
@@ -66,6 +67,24 @@ export function useGameState(session) {
   let clockPaused = false
   let pendingNewQuestion = false
   let rafId = null
+  /** Per-player lockout after a wrong answer; holds the pending timeout id. */
+  const wrongLocks = { 1: null, 2: null }
+
+  function inputOf(player) {
+    return player === 1 ? input1 : input2
+  }
+
+  function releaseWrongLock(player) {
+    clearTimeout(wrongLocks[player])
+    wrongLocks[player] = null
+  }
+
+  function lockAfterWrong(player) {
+    wrongLocks[player] = setTimeout(() => {
+      wrongLocks[player] = null
+      inputOf(player).value = ''
+    }, WRONG_LOCK_MS)
+  }
 
   function effectiveLevel() {
     return clampLevel(level.value, curriculum?.levelMin, curriculum?.levelMax)
@@ -141,6 +160,8 @@ export function useGameState(session) {
     }
     pendingNewQuestion = false
     nextQuestion()
+    releaseWrongLock(1)
+    releaseWrongLock(2)
     input1.value = ''
     input2.value = ''
     frozen.value = false
@@ -167,12 +188,30 @@ export function useGameState(session) {
     })
   }
 
+  function finishRound(winner) {
+    roundWinner.value = winner
+    currentQuote.value = {
+      winner: pickRandom(winnerQuotes),
+      loser: pickRandom(loserQuotes),
+    }
+    setTimeout(() => {
+      bumpLevel()
+      momentum.value = 0
+      roundWinner.value = null
+      newQuestion()
+    }, ROUND_FREEZE_MS)
+  }
+
+  /** A penalty that fills the opponent's side ends the round like a scored point. */
   function applyCompetitivePenalty(player) {
     if (scoringMode !== 'competitive' || playMode !== 'duel') return
-    if (player === 1) {
-      momentum.value = Math.max(-MOMENTUM_WIN, momentum.value - 1)
-    } else {
-      momentum.value = Math.min(MOMENTUM_WIN, momentum.value + 1)
+    momentum.value = gainMomentum(momentum.value, player === 1 ? 2 : 1, 1)
+    const winner = momentumWinner(momentum.value)
+    if (winner) {
+      frozen.value = true
+      scoredPlayer.value = null
+      lastWasCritical.value = false
+      finishRound(winner)
     }
   }
 
@@ -204,12 +243,12 @@ export function useGameState(session) {
     const delta = momentumDelta(responseMs)
 
     if (playMode === 'practice') {
-      practiceStreak.value += delta
+      practiceStreak.value = Math.min(MOMENTUM_WIN, practiceStreak.value + delta)
       if (practiceStreak.value >= MOMENTUM_WIN) {
         roundWinner.value = 1
-        practiceStreak.value = 0
         setTimeout(() => {
           bumpLevel()
+          practiceStreak.value = 0
           roundWinner.value = null
           newQuestion()
         }, ROUND_FREEZE_MS)
@@ -219,24 +258,11 @@ export function useGameState(session) {
       return
     }
 
-    if (player === 1) {
-      momentum.value = Math.min(MOMENTUM_WIN, momentum.value + delta)
-    } else {
-      momentum.value = Math.max(-MOMENTUM_WIN, momentum.value - delta)
-    }
+    momentum.value = gainMomentum(momentum.value, player, delta)
 
-    if (Math.abs(momentum.value) >= MOMENTUM_WIN) {
-      roundWinner.value = momentum.value > 0 ? 1 : 2
-      currentQuote.value = {
-        winner: pickRandom(winnerQuotes),
-        loser: pickRandom(loserQuotes),
-      }
-      setTimeout(() => {
-        bumpLevel()
-        momentum.value = 0
-        roundWinner.value = null
-        newQuestion()
-      }, ROUND_FREEZE_MS)
+    const winner = momentumWinner(momentum.value)
+    if (winner) {
+      finishRound(winner)
     } else {
       setTimeout(newQuestion, ROUND_FREEZE_MS)
     }
@@ -247,12 +273,13 @@ export function useGameState(session) {
     const responseMs = Math.round(elapsedNow())
     lastResponseMs.value = responseMs
     recordEvent(player, input, false, responseMs)
-    applyCompetitivePenalty(player)
     triggerShake(player)
+    lockAfterWrong(player)
+    applyCompetitivePenalty(player)
   }
 
   function appendDigit(player, digit) {
-    if (frozen.value || clockPaused) return
+    if (frozen.value || clockPaused || wrongLocks[player]) return
     if (playMode === 'practice' && player !== 1) return
 
     const maxLen = currentQuestion.value.answer.length + 1
@@ -270,7 +297,7 @@ export function useGameState(session) {
   }
 
   function backspace(player) {
-    if (frozen.value || clockPaused) return
+    if (frozen.value || clockPaused || wrongLocks[player]) return
     if (playMode === 'practice' && player !== 1) return
     if (player === 1) {
       input1.value = input1.value.slice(0, -1)

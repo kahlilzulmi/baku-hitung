@@ -1,5 +1,7 @@
 export const MOMENTUM_WIN = 5
 export const ROUND_FREEZE_MS = 1500
+/** A wrong answer stays visible this long, with that keypad ignored, then clears */
+export const WRONG_LOCK_MS = 600
 
 /** Direct-retrieval vs calculation cutoff (ms). Critical if response ≤ this. */
 export const MEMORY_WINDOW_MS = 3000

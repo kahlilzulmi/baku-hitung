@@ -34,6 +34,7 @@
       :momentum="0"
       :show-momentum="false"
       :practice-mode="true"
+      :progress="practiceStreak"
       :question="currentQuestion"
       :input="input1"
       :frozen="frozen"
@@ -74,6 +75,7 @@ const playerDisplay = computed(() =>
 const {
   sessionId,
   level,
+  practiceStreak,
   input1,
   frozen,
   scoredPlayer,
