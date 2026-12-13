@@ -53,6 +53,8 @@
     "answerValue": "Jawaban: {value}",
     "momentum": "Momentum: {score}",
     "levelProgress": "Menuju tingkat berikutnya: {done} dari {total}",
+    "rope": "Tarik tambang: {name} unggul {score}",
+    "ropeEven": "Tarik tambang: seimbang",
     "momentumP1": "Momentum pemain 1: {score}",
     "momentumP2": "Momentum pemain 2: {score}",
     "memoryWindow": "Jendela memori: {remaining} ms tersisa",

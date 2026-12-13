@@ -1,6 +1,6 @@
 <template>
   <div
-    class="duel-center-bar relative z-30 flex h-11 w-full flex-shrink-0 items-center justify-center"
+    class="duel-center-bar relative z-[60] flex h-16 w-full flex-shrink-0 items-center justify-center"
     role="toolbar"
     :aria-label="t('duel.toolbar')"
   >
@@ -12,13 +12,20 @@
       @click="closeMenu"
     />
 
+    <TugRope
+      v-if="!menuOpen"
+      :momentum="momentum"
+      :player1-name="player1Name"
+      :player2-name="player2Name"
+    />
+
     <div
       class="relative z-30 flex items-center justify-center gap-2 px-3"
+      :class="{ 'duel-knot': !menuOpen }"
+      :style="menuOpen ? undefined : knotStyle"
       role="group"
       :aria-label="menuOpen ? t('duel.pauseMenu') : undefined"
     >
-      <MomentumIndicator :momentum="momentum" side="p1" compact />
-
       <Transition name="center-controls" mode="out-in">
         <button
           v-if="!menuOpen"
@@ -71,22 +78,29 @@
           </HoldPressButton>
         </div>
       </Transition>
-
-      <MomentumIndicator :momentum="momentum" side="p2" compact />
     </div>
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Zap, ArrowLeft, Download, Maximize, Minimize } from 'lucide-vue-next'
-import MomentumIndicator from './MomentumIndicator.vue'
+import TugRope from './TugRope.vue'
+import { MOMENTUM_WIN } from '../config/gameDefaults.js'
 import HoldPressButton from './HoldPressButton.vue'
 import { useFullscreen } from '../composables/useFullscreen.js'
 
-defineProps({
+const props = defineProps({
   momentum: { type: Number, required: true },
+  player1Name: { type: String, default: '' },
+  player2Name: { type: String, default: '' },
 })
+
+/** The pause button doubles as the rope's knot: player 1 pulls it left, player 2 right. */
+const knotStyle = computed(() => ({
+  '--pull': -props.momentum / MOMENTUM_WIN,
+}))
 
 const menuOpen = defineModel('open', { type: Boolean, default: false })
 
@@ -128,6 +142,16 @@ function onFullscreen() {
     rgb(219 234 254) 50%,
     rgb(219 234 254) 100%
   );
+}
+
+.duel-knot {
+  /* 4rem keeps the knot clear of the mascot at full pull */
+  transform: translateX(calc(var(--pull) * (min(50vw, 16rem) - 4rem)));
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html.reduce-motion .duel-knot {
+  transition: none;
 }
 
 .duel-pause-btn {

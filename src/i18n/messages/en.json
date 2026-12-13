@@ -53,6 +53,8 @@
     "answerValue": "Answer: {value}",
     "momentum": "Momentum: {score}",
     "levelProgress": "Progress to next level: {done} of {total}",
+    "rope": "Tug of war: {name} leads by {score}",
+    "ropeEven": "Tug of war: even",
     "momentumP1": "Player 1 momentum: {score}",
     "momentumP2": "Player 2 momentum: {score}",
     "memoryWindow": "Memory window: {remaining} ms remaining",

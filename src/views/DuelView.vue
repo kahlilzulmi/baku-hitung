@@ -43,6 +43,8 @@
     <DuelCenterBar
       v-model:open="duelPaused"
       :momentum="momentum"
+      :player1-name="player1Display"
+      :player2-name="player2Display"
       @exit="$emit('exit')"
       @export="exportSession"
     />
