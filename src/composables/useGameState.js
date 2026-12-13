@@ -243,12 +243,12 @@ export function useGameState(session) {
     const delta = momentumDelta(responseMs)
 
     if (playMode === 'practice') {
-      practiceStreak.value += delta
+      practiceStreak.value = Math.min(MOMENTUM_WIN, practiceStreak.value + delta)
       if (practiceStreak.value >= MOMENTUM_WIN) {
         roundWinner.value = 1
-        practiceStreak.value = 0
         setTimeout(() => {
           bumpLevel()
+          practiceStreak.value = 0
           roundWinner.value = null
           newQuestion()
         }, ROUND_FREEZE_MS)

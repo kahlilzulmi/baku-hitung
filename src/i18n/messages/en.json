@@ -52,6 +52,7 @@
     "answerEmpty": "Answer empty",
     "answerValue": "Answer: {value}",
     "momentum": "Momentum: {score}",
+    "levelProgress": "Progress to next level: {done} of {total}",
     "momentumP1": "Player 1 momentum: {score}",
     "momentumP2": "Player 2 momentum: {score}",
     "memoryWindow": "Memory window: {remaining} ms remaining",

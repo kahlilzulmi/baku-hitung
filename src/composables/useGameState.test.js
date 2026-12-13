@@ -65,3 +65,19 @@ describe('wrong answers', () => {
     expect(game.frozen.value).toBe(false)
   })
 })
+
+describe('practice progress', () => {
+  it('stays full through the level-up overlay, then resets', () => {
+    const game = useGameState({ playMode: 'practice' })
+
+    for (let i = 0; i < 3; i++) {
+      type(game, 1, game.currentQuestion.value.answer)
+      if (i < 2) vi.advanceTimersByTime(ROUND_FREEZE_MS)
+    }
+
+    expect(game.practiceStreak.value).toBe(MOMENTUM_WIN)
+    vi.advanceTimersByTime(ROUND_FREEZE_MS)
+    expect(game.practiceStreak.value).toBe(0)
+    expect(game.level.value).toBe(2)
+  })
+})

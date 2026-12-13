@@ -26,6 +26,26 @@
     />
 
     <div
+      v-if="progress != null"
+      class="practice-progress mt-2 flex flex-shrink-0 items-center gap-1.5"
+      role="progressbar"
+      :aria-valuemin="0"
+      :aria-valuemax="MOMENTUM_WIN"
+      :aria-valuenow="progress"
+      :aria-label="t('a11y.levelProgress', { done: progress, total: MOMENTUM_WIN })"
+    >
+      <span
+        v-for="i in MOMENTUM_WIN"
+        :key="i"
+        class="h-2.5 flex-1 rounded-full transition-colors duration-300"
+        :class="i <= progress ? 'momentum-dot-filled-p2 bg-blue-500' : 'bg-blue-200'"
+      />
+      <span class="text-xs font-bold tabular-nums opacity-60" aria-hidden="true">
+        {{ progress }}/{{ MOMENTUM_WIN }}
+      </span>
+    </div>
+
+    <div
       v-if="practiceMode"
       class="flex h-32 flex-col items-center justify-start gap-2 pt-3"
     >
@@ -150,6 +170,7 @@ import MomentumIndicator from './MomentumIndicator.vue'
 import MemoryWindowBar from './MemoryWindowBar.vue'
 import GameFeedbackOverlay from './GameFeedbackOverlay.vue'
 import { useA11yPrefs } from '../composables/useA11yPrefs.js'
+import { MOMENTUM_WIN } from '../config/gameDefaults.js'
 
 const { t } = useI18n()
 const { prefersReducedMotion } = useA11yPrefs()
@@ -161,6 +182,8 @@ const props = defineProps({
   momentum:        { type: Number,  required: true },
   showMomentum:    { type: Boolean, default: true },
   practiceMode:    { type: Boolean, default: false },
+  /** Points toward the next level; practice only */
+  progress:        { type: Number,  default: null },
   question:        { type: Object,  required: true },
   input:           { type: String,  required: true },
   frozen:          { type: Boolean, default: false },
