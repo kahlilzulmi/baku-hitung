@@ -69,6 +69,15 @@
           </HoldPressButton>
 
           <HoldPressButton
+            size="pause"
+            :aria-label="t(muted ? 'menu.soundOff' : 'menu.soundOn')"
+            role="menuitem"
+            @activate="onSound"
+          >
+            <component :is="muted ? VolumeX : Volume2" class="h-5 w-5" aria-hidden="true" />
+          </HoldPressButton>
+
+          <HoldPressButton
             v-if="isFullscreenSupported"
             size="pause"
             :aria-label="isFullscreen ? t('fullscreen.exit') : t('fullscreen.enter')"
@@ -87,11 +96,12 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Zap, ArrowLeft, Download, Maximize, Minimize } from 'lucide-vue-next'
+import { Zap, ArrowLeft, Download, Maximize, Minimize, Volume2, VolumeX } from 'lucide-vue-next'
 import TugRope from './TugRope.vue'
 import { MOMENTUM_WIN } from '../config/gameDefaults.js'
 import HoldPressButton from './HoldPressButton.vue'
 import { useFullscreen } from '../composables/useFullscreen.js'
+import { useSound } from '../composables/useSound.js'
 
 const props = defineProps({
   momentum: { type: Number, required: true },
@@ -112,6 +122,14 @@ const emit = defineEmits(['exit', 'export'])
 
 const { t } = useI18n()
 const { isSupported: isFullscreenSupported, isFullscreen, toggle: toggleFullscreen } = useFullscreen()
+
+const { muted, play } = useSound()
+
+function onSound() {
+  closeMenu()
+  muted.value = !muted.value
+  play('pick')
+}
 
 function closeMenu() {
   menuOpen.value = false

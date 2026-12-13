@@ -14,6 +14,16 @@
         {{ t('backToLobby') }}
       </button>
       <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="flex h-8 w-8 items-center justify-center rounded-full
+                 bg-white/90 text-gray-700 shadow border border-gray-300"
+          :aria-label="t(muted ? 'menu.soundOff' : 'menu.soundOn')"
+          :aria-pressed="!muted"
+          @click="muted = !muted"
+        >
+          <component :is="muted ? VolumeX : Volume2" class="h-4 w-4" aria-hidden="true" />
+        </button>
         <FullscreenButton />
         <button
           type="button"
@@ -55,6 +65,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Volume2, VolumeX } from 'lucide-vue-next'
+import { useSound } from '../composables/useSound.js'
 import PlayerPanel from '../components/PlayerPanel.vue'
 import FullscreenButton from '../components/FullscreenButton.vue'
 import { useGameState } from '../composables/useGameState.js'
@@ -67,6 +79,7 @@ const props = defineProps({
 defineEmits(['exit'])
 
 const { t } = useI18n()
+const { muted } = useSound()
 
 const playerDisplay = computed(() =>
   props.session.player1Name ?? t('player', { n: 1 }),
