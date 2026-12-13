@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useGameState } from './useGameState.js'
-import { WRONG_LOCK_MS } from '../config/gameDefaults.js'
+import { MOMENTUM_WIN, ROUND_FREEZE_MS, WRONG_LOCK_MS } from '../config/gameDefaults.js'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -45,5 +45,23 @@ describe('wrong answers', () => {
 
     vi.advanceTimersByTime(WRONG_LOCK_MS)
     expect(game.input1.value).toBe('')
+  })
+
+  it('ends the round in competitive mode when penalties fill the opponent side', () => {
+    const game = useGameState({ playMode: 'duel', scoringMode: 'competitive' })
+
+    for (let i = 0; i < MOMENTUM_WIN; i++) {
+      type(game, 1, wrongAnswer(game.currentQuestion.value.answer))
+      vi.advanceTimersByTime(WRONG_LOCK_MS)
+    }
+
+    expect(game.momentum.value).toBe(-MOMENTUM_WIN)
+    expect(game.roundWinner.value).toBe(2)
+    expect(game.frozen.value).toBe(true)
+
+    vi.advanceTimersByTime(ROUND_FREEZE_MS)
+    expect(game.momentum.value).toBe(0)
+    expect(game.level.value).toBe(2)
+    expect(game.frozen.value).toBe(false)
   })
 })

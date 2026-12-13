@@ -1,6 +1,7 @@
 import { ref, onUnmounted } from 'vue'
 import { pickQuestion, clampLevel } from '../domain/questionEngine.js'
 import { MOMENTUM_WIN, ROUND_FREEZE_MS, WRONG_LOCK_MS } from '../config/gameDefaults.js'
+import { gainMomentum, momentumWinner } from '../domain/gameRules.js'
 import { isCriticalHit, momentumDelta } from '../domain/memoryWindow.js'
 import { winnerQuotes, loserQuotes, pickRandom } from '../config/quotes.id.js'
 import { appendLearningEvent, deriveWeakSkillTags, loadLearningEvents } from '../domain/learningStore.js'
@@ -187,12 +188,30 @@ export function useGameState(session) {
     })
   }
 
+  function finishRound(winner) {
+    roundWinner.value = winner
+    currentQuote.value = {
+      winner: pickRandom(winnerQuotes),
+      loser: pickRandom(loserQuotes),
+    }
+    setTimeout(() => {
+      bumpLevel()
+      momentum.value = 0
+      roundWinner.value = null
+      newQuestion()
+    }, ROUND_FREEZE_MS)
+  }
+
+  /** A penalty that fills the opponent's side ends the round like a scored point. */
   function applyCompetitivePenalty(player) {
     if (scoringMode !== 'competitive' || playMode !== 'duel') return
-    if (player === 1) {
-      momentum.value = Math.max(-MOMENTUM_WIN, momentum.value - 1)
-    } else {
-      momentum.value = Math.min(MOMENTUM_WIN, momentum.value + 1)
+    momentum.value = gainMomentum(momentum.value, player === 1 ? 2 : 1, 1)
+    const winner = momentumWinner(momentum.value)
+    if (winner) {
+      frozen.value = true
+      scoredPlayer.value = null
+      lastWasCritical.value = false
+      finishRound(winner)
     }
   }
 
@@ -239,24 +258,11 @@ export function useGameState(session) {
       return
     }
 
-    if (player === 1) {
-      momentum.value = Math.min(MOMENTUM_WIN, momentum.value + delta)
-    } else {
-      momentum.value = Math.max(-MOMENTUM_WIN, momentum.value - delta)
-    }
+    momentum.value = gainMomentum(momentum.value, player, delta)
 
-    if (Math.abs(momentum.value) >= MOMENTUM_WIN) {
-      roundWinner.value = momentum.value > 0 ? 1 : 2
-      currentQuote.value = {
-        winner: pickRandom(winnerQuotes),
-        loser: pickRandom(loserQuotes),
-      }
-      setTimeout(() => {
-        bumpLevel()
-        momentum.value = 0
-        roundWinner.value = null
-        newQuestion()
-      }, ROUND_FREEZE_MS)
+    const winner = momentumWinner(momentum.value)
+    if (winner) {
+      finishRound(winner)
     } else {
       setTimeout(newQuestion, ROUND_FREEZE_MS)
     }
@@ -267,9 +273,9 @@ export function useGameState(session) {
     const responseMs = Math.round(elapsedNow())
     lastResponseMs.value = responseMs
     recordEvent(player, input, false, responseMs)
-    applyCompetitivePenalty(player)
     triggerShake(player)
     lockAfterWrong(player)
+    applyCompetitivePenalty(player)
   }
 
   function appendDigit(player, digit) {
