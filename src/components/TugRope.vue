@@ -14,10 +14,10 @@
       :style="{ '--pull': mark / MOMENTUM_WIN }"
     />
     <div class="tug-rope__end tug-rope__end--p1" :class="{ 'tug-rope__end--pulling': momentum > 0 }">
-      <TugMascot color="#ef4444" :mood="moodFor(momentum)" />
+      <TugMascot color="#ef4444" :kind="player1Mascot" :mood="moodFor(momentum)" />
     </div>
     <div class="tug-rope__end tug-rope__end--p2" :class="{ 'tug-rope__end--pulling': momentum < 0 }">
-      <TugMascot color="#3b82f6" :mood="moodFor(-momentum)" />
+      <TugMascot color="#3b82f6" :kind="player2Mascot" :mood="moodFor(-momentum)" />
     </div>
   </div>
 </template>
@@ -33,6 +33,8 @@ const props = defineProps({
   momentum: { type: Number, required: true },
   player1Name: { type: String, default: '' },
   player2Name: { type: String, default: '' },
+  player1Mascot: { type: String, default: 'bear' },
+  player2Mascot: { type: String, default: 'bear' },
 })
 
 const { t } = useI18n()

@@ -2,6 +2,7 @@ import { ref, onUnmounted } from 'vue'
 import { pickQuestion, clampLevel } from '../domain/questionEngine.js'
 import { MOMENTUM_WIN, ROUND_FREEZE_MS, WRONG_LOCK_MS } from '../config/gameDefaults.js'
 import { gainMomentum, momentumWinner } from '../domain/gameRules.js'
+import { useSound } from './useSound.js'
 import { isCriticalHit, momentumDelta } from '../domain/memoryWindow.js'
 import { winnerQuotes, loserQuotes, pickRandom } from '../config/quotes.id.js'
 import { appendLearningEvent, deriveWeakSkillTags, loadLearningEvents } from '../domain/learningStore.js'
@@ -28,6 +29,7 @@ export function useGameState(session) {
   const scoringMode = session.scoringMode ?? 'gentle'
   const showTimer = session.showTimer ?? false
   const curriculum = getCurriculumPreset(session.curriculumId)
+  const { play } = useSound()
 
   const pickOptions = curriculum
     ? { levelMin: curriculum.levelMin, levelMax: curriculum.levelMax, tagFilter: curriculum.tagFilter }
@@ -189,6 +191,7 @@ export function useGameState(session) {
   }
 
   function finishRound(winner) {
+    play('win')
     roundWinner.value = winner
     currentQuote.value = {
       winner: pickRandom(winnerQuotes),
@@ -241,11 +244,13 @@ export function useGameState(session) {
     scoredPlayer.value = player
 
     const delta = momentumDelta(responseMs)
+    const hitSound = lastWasCritical.value ? 'critical' : 'correct'
 
     if (playMode === 'practice') {
       practiceStreak.value = Math.min(MOMENTUM_WIN, practiceStreak.value + delta)
       if (practiceStreak.value >= MOMENTUM_WIN) {
         roundWinner.value = 1
+        play('win')
         setTimeout(() => {
           bumpLevel()
           practiceStreak.value = 0
@@ -253,6 +258,7 @@ export function useGameState(session) {
           newQuestion()
         }, ROUND_FREEZE_MS)
       } else {
+        play(hitSound)
         setTimeout(newQuestion, ROUND_FREEZE_MS)
       }
       return
@@ -264,6 +270,7 @@ export function useGameState(session) {
     if (winner) {
       finishRound(winner)
     } else {
+      play(hitSound)
       setTimeout(newQuestion, ROUND_FREEZE_MS)
     }
   }
@@ -273,6 +280,7 @@ export function useGameState(session) {
     const responseMs = Math.round(elapsedNow())
     lastResponseMs.value = responseMs
     recordEvent(player, input, false, responseMs)
+    play('wrong')
     triggerShake(player)
     lockAfterWrong(player)
     applyCompetitivePenalty(player)
@@ -287,11 +295,13 @@ export function useGameState(session) {
       if (digit === '0' && input1.value === '') return
       if (input1.value.length >= maxLen) return
       input1.value += digit
+      play('key')
       checkAnswer(1)
     } else {
       if (digit === '0' && input2.value === '') return
       if (input2.value.length >= maxLen) return
       input2.value += digit
+      play('key')
       checkAnswer(2)
     }
   }

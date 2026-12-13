@@ -285,3 +285,48 @@ html.theme-high-contrast .memory-window-fill--gone {
 html.reduce-motion .memory-window-fill--glow {
   animation: none !important;
 }
+
+/* Main menu: chunky, pressable buttons on a bright sky */
+.menu-sky {
+  background: linear-gradient(to bottom, #bae6fd 0%, #e0f2fe 55%, #fef3c7 100%);
+}
+
+.chunky {
+  border: 3px solid #1e293b;
+  border-radius: 1.25rem;
+  box-shadow: 0 5px 0 #1e293b;
+  margin-bottom: 5px;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.chunky:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #1e293b;
+}
+
+.chunky:focus-visible {
+  outline: 4px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+html.reduce-motion .chunky {
+  transition: none;
+}
+
+html.theme-high-contrast .lobby-shell .chunky,
+html.theme-high-contrast .menu-modal .chunky {
+  background: #000;
+  color: #fff;
+  border-color: #facc15;
+  box-shadow: none;
+}
+
+html.theme-high-contrast .lobby-shell .chunky[aria-pressed='true'].bg-amber-300 {
+  background: #facc15;
+  color: #000;
+}
+
+html.theme-high-contrast .lobby-shell h1,
+html.theme-high-contrast .lobby-shell header p {
+  color: #fff;
+}
